@@ -14,11 +14,53 @@ concurrency:
 
 jobs:
   publish:
-    uses: Alloy-Market-Inc/wp-site-alloy-marcom/.github/workflows/component-publish.yml@release
-    with:
-      manifest_path: alloy-component.json
-      release_ref: ${{ github.ref }}
-      recovery_tag: ""
-    secrets:
-      UPDATE_SERVICE_PUBLISHER_TOKEN: ${{ secrets.UPDATE_SERVICE_PUBLISHER_TOKEN }}
-      UPDATE_SERVICE_READ_TOKEN_STAGING: ${{ secrets.UPDATE_SERVICE_READ_TOKEN_STAGING }}
+    if: github.repository == 'Alloy-Market-Inc/wp-plugin-alloymetalpriceapi'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out tagged component source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@bf6b4fbd49ca58e4608c9c89fba0b8d90bd2a39f
+        with:
+          php-version: "8.2"
+          coverage: none
+
+      - id: contract
+        name: Verify release tag, ancestry, and version
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF_TYPE" != "tag" || ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Release tag must match vMAJOR.MINOR.PATCH." >&2
+            exit 1
+          fi
+          test "$(git rev-parse HEAD)" = "$(git rev-parse "refs/tags/${GITHUB_REF_NAME}^{commit}")"
+          npm run validate:release
+
+      - name: Install declared release dependencies
+        run: npm ci
+
+      - name: Build immutable package
+        run: npm run package
+
+      - name: Publish immutable staging candidate
+        env:
+          UPDATE_SERVICE_URL: https://alloy-wordpress-update-service.vercel.app
+          UPDATE_SERVICE_PUBLISHER_TOKEN: ${{ secrets.UPDATE_SERVICE_PUBLISHER_TOKEN }}
+          UPDATE_SERVICE_READ_TOKEN: ${{ secrets.UPDATE_SERVICE_READ_TOKEN_STAGING }}
+          RELEASE_VERSION: ${{ steps.contract.outputs.version }}
+        run: >-
+          npm run publish-release --
+          "$RELEASE_VERSION"
+          "build/AlloyMetalPriceAPI.zip"
+          "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/v$RELEASE_VERSION"
