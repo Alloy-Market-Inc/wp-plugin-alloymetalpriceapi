@@ -125,7 +125,11 @@
 		container.dataset.basePrice = String(pricePerGram);
 
 		if (displayPrice) {
-			displayPrice.textContent = formatNumber(pricePerGram);
+			const spotPrice = container.dataset.silverPresets === 'true'
+				? convertWeightToGrams(pricePerGram, 'ounces')
+				: pricePerGram;
+
+			displayPrice.textContent = formatNumber(spotPrice);
 		}
 
 		updateLayoutPriceDisplays(container, pricePerGram);
@@ -290,6 +294,19 @@
 
 		if (!rows.length) {
 			return null;
+		}
+
+		if (container.dataset.silverPresets === 'true') {
+			// Fine and Sterling have known grade names. Future .900/.800
+			// rows can match by purity when the feed has exactly one candidate.
+			const requiredGrade = { 0.999: 'FINE', 0.925: 'STERLING' }[purity];
+			const matches = rows.filter(function (row) {
+				return row.purityPercent === purity &&
+					(!requiredGrade || normalizeGrade(row.grade) === requiredGrade);
+			});
+			const rate = matches.length === 1 ? matches[0].externalSpotPercent : null;
+
+			return Number.isFinite(rate) && rate >= 0 ? rate : null;
 		}
 
 		if (metal === 'gold') {

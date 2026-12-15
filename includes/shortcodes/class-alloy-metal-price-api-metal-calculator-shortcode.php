@@ -83,6 +83,7 @@ class Alloy_Metal_Price_API_Alloy_Calculator_Shortcode {
 
 		$title               = sanitize_text_field((string) $atts['title']);
 		$metal               = $this->normalize_metal($atts['metal']);
+		$silver_presets      = 'silver' === $metal && is_page('silver-price-today');
 		$purity_value        = $this->parse_purity_value($atts['purity'], $metal);
 		$classring           = $this->normalize_boolean_attribute($atts['classring']);
 		$spot_price_per_gram = $this->api_client->get_cached_metal_price($metal);
@@ -92,6 +93,7 @@ class Alloy_Metal_Price_API_Alloy_Calculator_Shortcode {
 				'title'               => $title,
 				'metal'               => $metal,
 				'purity_value'        => $purity_value,
+				'silver_presets'      => $silver_presets,
 				'classring'           => $classring,
 				'base_price_per_gram' => null === $spot_price_per_gram ? 0 : $spot_price_per_gram,
 				'wrapper_class'       => 'aur:flex aur:w-full aur:justify-center aur:font-sans',
