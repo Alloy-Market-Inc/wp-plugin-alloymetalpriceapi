@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AlloyMetalPriceAPI
  * Description: Provides Aurify API-powered shortcodes for WordPress.
- * Version: 1.1.1
+ * Version: 1.1.2
  * Author: Alloy
  * Requires at least: 6.5
  * Tested up to: 7.0
@@ -13,7 +13,7 @@ if (! defined('ABSPATH')) {
 	exit;
 }
 
-define('ALLOY_METAL_PRICE_API_VERSION', '1.1.1');
+define('ALLOY_METAL_PRICE_API_VERSION', '1.1.2');
 define('ALLOY_METAL_PRICE_API_PLUGIN_FILE', __FILE__);
 define('ALLOY_METAL_PRICE_API_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ALLOY_METAL_PRICE_API_PLUGIN_URL', plugin_dir_url(__FILE__));

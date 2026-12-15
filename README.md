@@ -135,8 +135,9 @@ Normal release flow:
 2. Confirm the plugin header and `package.json` contain the same semantic
    version.
 3. Create and push the matching `vX.Y.Z` tag on that `release` commit.
-4. The thin repository workflow calls MARCOM's versioned shared publisher,
-   which rebuilds, validates, packages, and publishes the immutable ZIP.
+4. The plugin repository's tag workflow verifies the tag and release ancestry,
+   rebuilds and validates the package, and publishes the immutable ZIP to
+   the Alloy private update service.
 5. The Update Service creates the deployment request; the protected MARCOM
    executor installs it on staging and runs passive component acceptance.
 
@@ -159,6 +160,11 @@ Built assets live in:
 - [`assets/dist/js/alloy-calculator.js`](/Users/jamescook/REPOS/ALLOY/alloy-marcom/wp-content/plugins/AlloyMetalPriceAPI/assets/dist/js/alloy-calculator.js)
 
 ## Changelog
+
+### 1.1.2
+
+The plugin publishes staging candidates from its own tag workflow. The
+previous 1.1.1 tag remains in Git and did not publish a package.
 
 ### 1.1.1
 
