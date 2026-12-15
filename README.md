@@ -158,6 +158,18 @@ Built assets live in:
 - [`assets/dist/css/plugin.css`](/Users/jamescook/REPOS/ALLOY/alloy-marcom/wp-content/plugins/AlloyMetalPriceAPI/assets/dist/css/plugin.css)
 - [`assets/dist/js/alloy-calculator.js`](/Users/jamescook/REPOS/ALLOY/alloy-marcom/wp-content/plugins/AlloyMetalPriceAPI/assets/dist/js/alloy-calculator.js)
 
+## Changelog
+
+### 1.1.1
+
+The Silver Value Calculator on `/silver-price-today/` displays spot silver in
+dollars per troy ounce and opens with grams as the weight unit and .999 Fine
+Silver as the purity. It also offers .925 Sterling Silver, .900 Coin Silver,
+and .800 Silver. The payout estimate requires Fine and Sterling rows of the
+same purity for those respective presets. Coin Silver and .800 Silver require
+a unique payout row at 0.900 and 0.800 respectively. If a rate is unavailable,
+the market value and pawn shop estimate still calculate.
+
 ## Shortcode Reference
 
 ### `[metalpriceapi]`

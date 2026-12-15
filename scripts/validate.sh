@@ -20,3 +20,5 @@ find . -name '*.php' -not -path './node_modules/*' -print0 \
 node --check assets/dist/js/alloy-calculator.js
 php scripts/validate-payout-table-normalizer.php
 php scripts/validate-updater.php
+php scripts/validate-silver-calculator.php
+node scripts/validate-silver-calculator.mjs

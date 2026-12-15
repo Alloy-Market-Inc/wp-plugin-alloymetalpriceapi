@@ -24,6 +24,7 @@ class Alloy_Metal_Price_API_Calculator_Renderer {
 				'title'                  => __('Gold Calculator', 'alloy-metal-price-api'),
 				'metal'                  => 'gold',
 				'purity_value'           => 14,
+				'silver_presets'         => false,
 				'classring'              => false,
 				'base_price_per_gram'    => 0,
 				'show_skeleton'          => true,
@@ -46,9 +47,15 @@ class Alloy_Metal_Price_API_Calculator_Renderer {
 		$title             = sanitize_text_field((string) $args['title']);
 		$metal             = sanitize_key((string) $args['metal']);
 		$metal_label       = $this->get_metal_label($metal);
+		$silver_presets    = 'silver' === $metal && $args['silver_presets'];
 		$purity_value      = 'gold' === $metal ? absint($args['purity_value']) : (float) $args['purity_value'];
+		if ($silver_presets) {
+			$purity_value = 0.999;
+		}
+
 		$classring         = rest_sanitize_boolean($args['classring']);
 		$base_price        = (float) $args['base_price_per_gram'];
+		$display_price     = $silver_presets ? $base_price * 31.1035 : $base_price;
 		$show_skeleton     = rest_sanitize_boolean($args['show_skeleton']);
 		$wrapper_classes   = array('alloy-calculator-shell');
 		if ($show_skeleton) {
@@ -82,6 +89,9 @@ class Alloy_Metal_Price_API_Calculator_Renderer {
 				<?php if ($show_skeleton) : ?>
 					data-alloy-calculator-pending="true"
 				<?php endif; ?>
+				<?php if ($silver_presets) : ?>
+					data-silver-presets="true"
+				<?php endif; ?>
 				data-base-price="<?php echo esc_attr((string) $base_price); ?>"
 				data-metal="<?php echo esc_attr($metal); ?>"
 				data-classring="<?php echo $classring ? 'true' : 'false'; ?>"
@@ -94,7 +104,7 @@ class Alloy_Metal_Price_API_Calculator_Renderer {
 					<div>
 						<label class="aur:mb-2 aur:block aur:text-sm aur:font-medium aur:text-slate-700">
 							<?php
-							echo esc_html(
+							echo $silver_presets ? esc_html__('Current Price of Silver Per Troy Ounce ($):', 'alloy-metal-price-api') : esc_html(
 								sprintf(
 									/* translators: %s: metal label like Gold or Platinum. */
 									__('Current Price of %s Per Gram ($):', 'alloy-metal-price-api'),
@@ -104,7 +114,7 @@ class Alloy_Metal_Price_API_Calculator_Renderer {
 							?>
 						</label>
 						<div class="aur:text-2xl aur:font-semibold aur:text-slate-900">
-							$<span class="js-alloy-calculator-display-price"><?php echo esc_html(number_format_i18n($base_price, 2)); ?></span>
+							$<span class="js-alloy-calculator-display-price"><?php echo esc_html(number_format_i18n($display_price, 2)); ?></span>
 						</div>
 					</div>
 
@@ -121,9 +131,9 @@ class Alloy_Metal_Price_API_Calculator_Renderer {
 										</option>
 									<?php endforeach; ?>
 								</select>
-							<?php elseif ('platinum' === $metal) : ?>
+							<?php elseif ($silver_presets || 'platinum' === $metal) : ?>
 								<select id="<?php echo esc_attr($instance_id . '-purity'); ?>" class="js-alloy-calculator-purity aur:w-full aur:rounded-md! aur:border aur:border-slate-300 aur:bg-white aur:px-4 aur:py-3! aur:text-base aur:text-slate-900 aur:focus:border-primary aur:focus:outline-none">
-									<?php foreach ($this->get_platinum_purity_options() as $option) : ?>
+									<?php foreach (($silver_presets ? $this->get_silver_purity_options() : $this->get_platinum_purity_options()) as $option) : ?>
 										<option value="<?php echo esc_attr($option['value']); ?>" <?php selected((float) $purity_value, (float) $option['value']); ?>>
 											<?php echo esc_html($option['label']); ?>
 										</option>
@@ -351,6 +361,20 @@ class Alloy_Metal_Price_API_Calculator_Renderer {
 		}
 
 		return (string) $karat;
+	}
+
+	/**
+	 * Get the named silver purity presets.
+	 *
+	 * @return array<int, array<string, string>>
+	 */
+	protected function get_silver_purity_options() {
+		return array(
+			array('value' => '0.999', 'label' => __('.999 Fine Silver', 'alloy-metal-price-api')),
+			array('value' => '0.925', 'label' => __('.925 Sterling Silver', 'alloy-metal-price-api')),
+			array('value' => '0.900', 'label' => __('.900 Coin Silver', 'alloy-metal-price-api')),
+			array('value' => '0.800', 'label' => __('.800 Silver', 'alloy-metal-price-api')),
+		);
 	}
 
 	/**
