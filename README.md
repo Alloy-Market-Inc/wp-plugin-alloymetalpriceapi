@@ -161,6 +161,12 @@ Built assets live in:
 
 ## Changelog
 
+### 1.1.3
+
+The default Gold Calculator kit button uses the signed URL supplied by
+AlloyGoldSite 2.0.16. Other calculators and explicit CTA URLs keep their
+existing destinations. Stage the theme before this plugin.
+
 ### 1.1.2
 
 The plugin publishes staging candidates from its own tag workflow. The
