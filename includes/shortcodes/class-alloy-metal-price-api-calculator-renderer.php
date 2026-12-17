@@ -36,7 +36,6 @@ class Alloy_Metal_Price_API_Calculator_Renderer {
 				'form_class'             => 'aur:grid aur:gap-4',
 				'field_group_class'      => 'aur:grid aur:gap-6',
 				'result_group_class'     => 'alloy-calculator-results-hidden aur:hidden aur:gap-3',
-				'cta_url'                => 'https://thealloymarket.com/request-a-kit/?referral_trigger=checked&amp;referral_code=GOLDCALC',
 				'cta_label'              => __('Get A Free Appraisal Kit', 'alloy-metal-price-api'),
 				'karats'                 => array(24, 22, 18, 16, 14, 10),
 			)
@@ -72,6 +71,12 @@ class Alloy_Metal_Price_API_Calculator_Renderer {
 		$form_class        = trim('js-alloy-calculator-form ' . (string) $args['form_class']);
 		$field_group_class = trim((string) $args['field_group_class']);
 		$result_group      = trim('js-alloy-calculator-results ' . (string) $args['result_group_class']);
+		$default_cta_url   = 'https://thealloymarket.com/request-a-kit/?referral_trigger=checked&amp;referral_code=GOLDCALC';
+		if (! array_key_exists('cta_url', $args)) {
+			$args['cta_url'] = 'gold' === $metal
+				? apply_filters('alloy_metal_price_api_calculator_kit_url', $default_cta_url)
+				: $default_cta_url;
+		}
 		$cta_url           = esc_url((string) $args['cta_url']);
 		$cta_label         = sanitize_text_field((string) $args['cta_label']);
 		$karats            = is_array($args['karats']) ? $args['karats'] : array(24, 22, 18, 16, 14, 10);
