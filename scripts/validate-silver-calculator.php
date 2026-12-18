@@ -41,6 +41,9 @@ function rest_sanitize_boolean($value) {
 function wp_parse_args($args, $defaults) {
 	return array_merge($defaults, $args);
 }
+function apply_filters($hook, $value) {
+	return $GLOBALS['test_filters'][$hook] ?? $value;
+}
 function shortcode_atts($defaults, $attrs, $tag) {
 	return array_merge($defaults, array_intersect_key($attrs, $defaults));
 }
@@ -105,6 +108,16 @@ expect(trim($options[0][2]) === 'selected="selected"', 'Expected Fine Silver pre
 $gold = $shortcode->render(array('metal' => 'gold'));
 expect(! str_contains($gold, 'data-silver-presets'), 'Gold on the silver page must retain its default renderer.');
 expect(str_contains($gold, 'Current Price of Gold Per Gram ($):'), 'Expected gold to retain its per-gram label.');
+expect(str_contains($gold, 'referral_trigger=checked&amp;referral_code=GOLDCALC'), 'Expected the existing kit link without a theme integration.');
+
+$GLOBALS['test_filters']['alloy_metal_price_api_calculator_kit_url'] = 'https://example.com/request-a-kit/?alloy_calculator_kit=fixture';
+$renderer = new Alloy_Metal_Price_API_Calculator_Renderer();
+expect(str_contains($renderer->render(array('metal' => 'GOLD')), 'alloy_calculator_kit=fixture'), 'Expected the theme-supplied default kit URL for normalized Gold.');
+$filtered_silver = $renderer->render(array('metal' => 'silver'));
+expect(str_contains($filtered_silver, 'referral_trigger=checked&amp;referral_code=GOLDCALC'), 'Expected Silver to keep the existing default kit link.');
+expect(! str_contains($filtered_silver, 'alloy_calculator_kit=fixture'), 'Expected Silver to omit the Gold calculator handoff.');
+$custom = $renderer->render(array('metal' => 'gold', 'cta_url' => 'https://example.com/custom-kit/'));
+expect(str_contains($custom, 'href="https://example.com/custom-kit/"'), 'Expected a custom CTA to retain its URL.');
 
 $GLOBALS['page_slug'] = 'another-page';
 $other_silver = $shortcode->render(array('metal' => 'silver', 'purity' => '0.925'));
